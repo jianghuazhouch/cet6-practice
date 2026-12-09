@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CET-6 近五年真题 30 套 · 在线答题与自动判分</title>
+<style>
+:root{
+  --paper:#f6f4ef; --card:#ffffff; --ink:#1c1d21; --ink-2:#5b6070; --ink-3:#8b90a0;
+  --line:#e3e0d8; --line-2:#eeece6;
+  --brand:#1f5fd0; --brand-weak:#eaf1ff;
+  --ok:#137a4b; --ok-weak:#e8f6ee;
+  --bad:#c0392b; --bad-weak:#fdecea;
+  --shadow:0 1px 2px rgba(24,28,40,.05),0 8px 24px rgba(24,28,40,.06);
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.hide{display:none !important}
+
+/* ---------- 首页 ---------- */
+.hero{padding:56px 0 24px}
+.hero h1{font-size:32px;line-height:1.3;margin:0 0 10px;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--ink-2);max-width:640px}
+.hero .kicker{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--brand);font-weight:700;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:26px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);transition:.18s;display:flex;flex-direction:column;gap:12px}
+.card:hover{transform:translateY(-2px);border-color:#cfd6e6}
+.card .tag{font-size:12px;color:var(--ink-3);letter-spacing:1px}
+.card h3{margin:0;font-size:19px}
+.card .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.chip{background:#f4f2ec;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px}
+.chip.ok{background:var(--ok-weak);border-color:#cfe9da;color:var(--ok)}
+.chip.bad{background:var(--bad-weak);border-color:#f6d3ce;color:var(--bad)}
+.card .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
+.btn{border:none;border-radius:10px;padding:10px 18px;background:var(--brand);color:#fff;font-weight:600;transition:.15s}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f7f6f1}
+.btn.small{padding:7px 13px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tips{background:#fffdf6;border:1px solid #efe6cd;border-radius:12px;padding:16px 18px;color:#6b5a2f;font-size:13.5px;margin-bottom:34px}
+.tips b{color:#4a3d1c}
+
+/* ---------- 目录：统计 / 筛选 / 考期分组 ---------- */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;box-shadow:var(--shadow);min-width:104px}
+.stat b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--ink-3)}
+.resume{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--brand);border-radius:12px;padding:12px 16px;margin:16px 0 0;box-shadow:var(--shadow)}
+.resume .r-t{font-size:13.5px}
+.resume .r-t b{font-weight:650}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 4px;align-items:center}
+.f-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:13px;color:var(--ink-2);transition:.13s}
+.f-chip:hover{border-color:#c3ccdf;color:var(--ink)}
+.f-chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.f-chip i{font-style:normal;opacity:.6;margin-left:3px;font-size:12px}
+.sess{margin:22px 0 0}
+.sess-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.sess-h b{font-size:16.5px;letter-spacing:-.2px}
+.sess-h span{font-size:12.5px;color:var(--ink-3)}
+.setrow{display:grid;grid-template-columns:84px 1fr 104px auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;box-shadow:var(--shadow);transition:.15s}
+.setrow:hover{border-color:#cfd6e6}
+.setrow .sn{font-weight:650;font-size:14.5px}
+.setrow .meta{font-size:12.5px;color:var(--ink-3);line-height:1.5}
+.setrow .score{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink-2)}
+.setrow .score b{font-size:17px;color:var(--ok)}
+.setrow .acts{display:flex;gap:8px}
+@media (max-width:760px){
+  .setrow{grid-template-columns:1fr auto;gap:8px 12px}
+  .setrow .meta{grid-column:1/-1}
+  .setrow .score{text-align:left}
+}
+
+/* ---------- 考试页 ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(246,244,239,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .inner{display:flex;align-items:center;gap:14px;height:58px}
+.tb-title{font-weight:650;font-size:15.5px}
+.tb-sub{font-size:12.5px;color:var(--ink-3)}
+.spacer{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink-2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13.5px;color:var(--ink-2)}
+.tab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-left:7px;vertical-align:middle}
+
+.parthead{margin:20px 0 14px;display:flex;align-items:flex-end;gap:12px}
+#content{padding-bottom:96px}
+.parthead h2{margin:0;font-size:22px;letter-spacing:-.3px}
+.parthead .p-tag{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--brand);background:var(--brand-weak);padding:3px 9px;border-radius:6px}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px;margin-bottom:16px}
+.panel h4{margin:0 0 10px;font-size:14px;color:var(--ink-2);letter-spacing:.5px;font-weight:650}
+.panel.strip{padding:0;background:none;border:none;box-shadow:none;margin:0 0 10px}
+.directions{font-size:13px;color:var(--ink-3);line-height:1.6;margin:0 0 16px;font-style:italic}
+.passage{font-family:var(--serif);font-size:15.5px;line-height:1.85;color:#23252b}
+.passage p{margin:0 0 12px}
+.passage .pkey{font-weight:700;color:var(--brand);margin-right:6px;font-family:var(--sans);font-size:13px}
+
+.audio-card{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#fff,#faf9f5);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:18px;position:sticky;top:64px;z-index:20}
+.play{width:46px;height:46px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:16px;display:grid;place-items:center;flex:none}
+.play:hover{background:#000}
+.audio-main{flex:1;min-width:0}
+.audio-main .t{font-size:13.5px;font-weight:600}
+.audio-main .bar{height:5px;background:#e8e6df;border-radius:99px;margin-top:9px;cursor:pointer;position:relative}
+.audio-main .bar>i{position:absolute;inset:0 auto 0 0;width:0;background:var(--brand);border-radius:99px}
+.time{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.speed{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 8px;font-size:12.5px;color:var(--ink-2)}
+
+.q{padding:14px 0;border-top:1px solid var(--line-2)}
+.q:first-of-type{border-top:none}
+.q-h{display:flex;gap:10px;align-items:baseline}
+.q-n{flex:none;font-weight:700;font-size:14px;color:var(--ink);min-width:22px;font-variant-numeric:tabular-nums}
+.q-stem{font-size:15px;line-height:1.6}
+.q-stem.serif{font-family:var(--serif)}
+.opts{display:grid;gap:8px;margin:10px 0 0 32px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;transition:.12s;cursor:pointer}
+.opt:hover{border-color:#c3ccdf;background:#fbfcff}
+.opt .k{flex:none;width:22px;height:22px;border-radius:6px;background:#f4f2ec;color:var(--ink-2);font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.opt .t{font-size:14.5px;line-height:1.55}
+.opt.sel{border-color:var(--brand);background:var(--brand-weak)}
+.opt.sel .k{background:var(--brand);color:#fff}
+.opt.right{border-color:#9dd6b8;background:var(--ok-weak)}
+.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:#f0b7b0;background:var(--bad-weak)}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.mark{font-size:12px;font-weight:700;margin-left:auto;flex:none}
+.mark.r{color:var(--ok)}
+.mark.w{color:var(--bad)}
+.part .locked .opt{cursor:default}
+.part .locked .opt:hover{border-color:var(--line);background:#fff}
+.part .locked .opt.sel:hover{border-color:var(--brand);background:var(--brand-weak)}
+.part .locked .opt.right:hover{border-color:#9dd6b8;background:var(--ok-weak)}
+.part .locked .opt.wrong:hover{border-color:#f0b7b0;background:var(--bad-weak)}
+
+select.blank{appearance:none;font-family:var(--sans);font-size:13px;border:1px solid #c9d3e6;background:#f2f6ff;color:var(--brand);border-radius:7px;padding:2px 22px 2px 8px;margin:0 2px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%231f5fd0' stroke-width='1.4'/></svg>");background-repeat:no-repeat;background-position:right 7px center}
+select.blank.filled{background-color:#eaf1ff}
+select.blank.right{border-color:#8ecfae;background-color:var(--ok-weak);color:var(--ok)}
+select.blank.wrong{border-color:#f0b7b0;background-color:var(--bad-weak);color:var(--bad)}
+select.blank:disabled{opacity:1}
+.bank{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 18px}
+.bank .w{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13.5px;background:#fbfaf6}
+.bank .w b{color:var(--ink-3);font-weight:700;margin-right:5px}
+
+.match-row{display:grid;grid-template-columns:22px 1fr 110px;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line-2)}
+.match-row:first-child{border-top:none}
+.match-row .n{font-weight:700;font-size:14px;padding-top:2px;font-variant-numeric:tabular-nums}
+.match-row .s{font-size:14.5px;line-height:1.6;font-family:var(--serif)}
+select.pick{font-family:var(--sans);font-size:13.5px;border:1px solid #c9d3e6;border-radius:8px;padding:6px 8px;background:#fff;width:100%}
+select.pick.right{border-color:#8ecfae;background:var(--ok-weak);color:var(--ok);font-weight:700}
+select.pick.wrong{border-color:#f0b7b0;background:var(--bad-weak);color:var(--bad);font-weight:700}
+.anshint{font-size:12px;color:var(--ok);margin-top:4px;font-weight:600}
+
+.split{display:grid;grid-template-columns:1.06fr 1fr;gap:14px;min-height:0}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.pane-h{flex:none;display:flex;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid var(--line-2);font-size:12px;color:var(--ink-3);letter-spacing:.6px;background:linear-gradient(#fff,#fcfbf7)}
+.pane-h b{color:var(--ink);font-weight:650;font-size:12.5px;letter-spacing:.4px}
+.pane-b{flex:1;min-height:0;overflow:auto;padding:16px 20px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9d5c9 transparent}
+.pane-b::-webkit-scrollbar{width:11px;height:11px}
+.pane-b::-webkit-scrollbar-track{background:transparent}
+.pane-b::-webkit-scrollbar-thumb{background:#d9d5c9;border-radius:99px;border:3px solid #fff}
+.pane-b::-webkit-scrollbar-thumb:hover{background:#c3bfb2}
+/* 左右双栏模式：整屏固定，各自滚动 */
+#exam.wide-mode{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#exam.wide-mode>.wrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:1560px;width:100%;padding:0 14px}
+#exam.wide-mode #content{flex:1;min-height:0;padding-bottom:0;display:flex;flex-direction:column}
+#exam.wide-mode #partBox{flex:1;min-height:0;display:flex;flex-direction:column}
+#exam.wide-mode .split{flex:1;min-height:0;gap:12px}
+#exam.wide-mode .bar-foot{flex:none;background:none;padding:6px 0 10px;margin-top:0}
+#exam.wide-mode .parthead{margin:6px 0 8px}
+#exam.wide-mode .parthead h2{font-size:19px}
+#exam.wide-mode .parthead .p-tag{font-size:11px;padding:2px 8px}
+#exam.wide-mode .pane-h{padding:6px 14px}
+#exam.wide-mode #submitBtn{padding:8px 16px;font-size:14px;border-radius:9px}
+#exam.wide-mode #redoBtn{padding:7px 12px;font-size:12.5px}
+#exam.wide-mode .result{padding:10px 16px}
+#exam.wide-mode .result .big{font-size:21px}
+/* 宽屏适度压缩顶部与底部，把空间让给两栏（不强行铺满） */
+@media (min-width:1180px){
+  #exam.wide-mode .topbar>.inner{height:52px}
+  #exam.wide-mode .tabs{padding:7px 0 9px}
+  #exam.wide-mode .tab{padding:5px 13px;font-size:13px}
+}
+.seg{display:inline-flex;gap:3px;padding:3px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-left:auto}
+.seg-b{border:none;background:transparent;padding:6px 14px;border-radius:8px;font-size:12.5px;color:var(--ink-2)}
+.seg-b.active{background:var(--ink);color:#fff}
+
+.bar-foot{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(246,244,239,0),rgba(246,244,239,.96) 30%);padding:14px 0 18px;display:flex;gap:10px;align-items:center;margin-top:8px}
+.bar-foot .hint{font-size:12.5px;color:var(--ink-3)}
+.notice{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px 16px;font-size:13.5px;color:var(--ink-2);margin-bottom:14px}
+.result{display:flex;gap:16px;align-items:center;background:var(--ok-weak);border:1px solid #cfe9da;border-radius:12px;padding:14px 18px;margin-top:14px;flex-wrap:wrap}
+.result .big{font-size:24px;font-weight:750;color:var(--ok);letter-spacing:-.5px}
+.result .ln{font-size:13px;color:#3c6b52}
+.result .wrongs{font-size:12.5px;color:#8a4137;background:#fff;border:1px solid #f3d6d1;border-radius:8px;padding:5px 10px}
+
+/* 写作/翻译 */
+.prompt{background:#fbfaf6;border-left:3px solid var(--brand);border-radius:0 10px 10px 0;padding:14px 16px;font-family:var(--serif);font-size:15px;line-height:1.8}
+.prompt.zh{font-family:var(--sans);font-size:15px}
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:var(--serif);font-size:15px;line-height:1.8;resize:vertical;background:#fff}
+textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-weak)}
+.wordcount{font-size:12.5px;color:var(--ink-3);margin-top:6px;text-align:right}
+
+/* 报告 */
+.mask{position:fixed;inset:0;background:rgba(20,22,28,.45);display:grid;place-items:center;z-index:100;padding:20px}
+.modal{background:var(--paper);border-radius:18px;max-width:680px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal .m-head{padding:24px 26px 8px}
+.modal h3{margin:0 0 4px;font-size:22px}
+.modal .m-sub{color:var(--ink-3);font-size:13px}
+.totalbox{display:flex;align-items:center;gap:22px;padding:16px 26px 6px}
+.ring{width:132px;height:132px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p)*1%),#e7e4db 0)}
+.ring>div{width:104px;height:104px;background:var(--paper);border-radius:50%;display:grid;place-items:center;text-align:center}
+.ring b{font-size:30px;line-height:1;letter-spacing:-1px}
+.ring span{font-size:11.5px;color:var(--ink-3);display:block;margin-top:3px}
+.totalbox .r{font-size:13.5px;color:var(--ink-2)}
+.totalbox .r b{font-size:15px;color:var(--ink)}
+.scoretable{width:100%;border-collapse:collapse;margin:14px 0}
+.scoretable th,.scoretable td{text-align:left;padding:9px 26px;font-size:13.5px;border-bottom:1px solid var(--line-2)}
+.scoretable th{color:var(--ink-3);font-weight:600;font-size:12.5px}
+.scoretable td.num{text-align:right;font-variant-numeric:tabular-nums}
+.scoretable tr.sub td{background:#f9f8f3;font-weight:650}
+.wrongline{padding:0 26px 10px;font-size:12.5px;color:#8a4137;line-height:1.7}
+.selfscore{padding:0 26px 8px}.selfscore label{display:flex;gap:10px;align-items:center;font-size:13.5px;margin:8px 0;flex-wrap:wrap}
+.selfscore select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-family:inherit}
+.m-foot{padding:16px 26px 26px;display:flex;gap:10px;justify-content:flex-end}
+@media (max-width:860px){
+  .grid{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr;height:auto !important}
+  #exam.wide-mode{height:auto;overflow:visible}
+  #exam.wide-mode>.wrap{max-width:none}
+  .pane{max-height:46vh}
+  .bank{grid-template-columns:repeat(3,1fr)}
+  .hero h1{font-size:26px}
+  .match-row{grid-template-columns:20px 1fr 96px}
+  .opts{margin-left:0}
+  .audio-card{top:56px}
+  .modal .m-head,.totalbox,.selfscore,.m-foot{padding-left:18px;padding-right:18px}
+  .scoretable th,.scoretable td{padding-left:18px;padding-right:18px}
+}
+</style>
+</head>
+<body>
+
+<div id="home" class="wrap">
+  <div class="hero">
+    <div class="kicker">CET-6 · 真题精练</div>
+    <h1 id="heroTitle">近五年六级真题全真练习</h1>
+    <p id="heroSub">听力配原声录音，客观题提交后立即标出对错与正确答案，主观题按官方档次自评，最后按 710 分制换算总分。</p>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="resumeSlot"></div>
+  <div class="filters" id="filters"></div>
+  <div id="sessions"></div>
+  <div class="tips" style="margin-top:30px">
+    <b>使用说明</b>：每套卷分 写作 / 听力 / 选词填空 / 长篇阅读 / 仔细阅读 / 翻译 六个部分，每部分可单独「提交本部分」查看对错，也可最后一次性「交卷」。
+    听力录音与考场一致，问题只朗读一遍，试卷上只有选项；作答记录会自动保存在本机浏览器里，随时回来接着做。
+  </div>
+</div>
+
+<div id="exam" class="hide">
+  <div class="topbar">
+    <div class="wrap inner">
+      <button class="btn ghost small" onclick="backHome()">← 目录</button>
+      <div>
+        <div class="tb-title" id="tbTitle"></div>
+        <div class="tb-sub" id="tbSub"></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="timer" id="timer">00:00</div>
+      <button class="btn small" onclick="openReport(true)">交卷</button>
+    </div>
+    <div class="wrap"><div class="tabs" id="tabs"></div></div>
+  </div>
+  <div class="wrap">
+    <div id="content"></div>
+    <div class="bar-foot">
+      <button class="btn" id="submitBtn">提交本部分</button>
+      <button class="btn ghost small hide" id="redoBtn">重做本部分</button>
+      <span class="hint" id="footHint"></span>
+    </div>
+  </div>
+</div>
+
+<div id="mask" class="mask hide">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const DATA = window.EXAM_DATA || [];
+const SCORE = {listening:248.5, cloze:35.5, matching:71, careful:142, writing:106.5, translation:106.5};
+const PARTS = [
+  {key:'writing',   name:'写作',     tag:'Part I',     range:''},
+  {key:'listening', name:'听力',     tag:'Part II',    range:'1–25'},
+  {key:'cloze',     name:'选词填空', tag:'Part III A', range:'26–35'},
+  {key:'matching',  name:'长篇阅读', tag:'Part III B', range:'36–45'},
+  {key:'careful',   name:'仔细阅读', tag:'Part III C', range:'46–55'},
+  {key:'translation',name:'翻译',    tag:'Part IV',    range:''}
+];
+const LS='cet6.practice.v1';
+let db = loadDB();
+let cur = {set:null, part:'writing', t0:null, timerId:null};
+
+function loadDB(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } }
+function saveDB(){ try{ localStorage.setItem(LS, JSON.stringify(db)); }catch(e){} }
+function st(id){ if(!db[id]) db[id]={ans:{},graded:{},sub:{},t0:null}; return db[id]; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtTime(sec){ sec=Math.max(0,Math.floor(sec)); const m=String(Math.floor(sec/60)).padStart(2,'0'), s=String(sec%60).padStart(2,'0'); return m+':'+s; }
+
+/* ---------------- 首页 ---------------- */
+let homeYear='all';
+function seqOf(s){ return Number(s.id.split('-')[2]) || 1; }
+function sessLabel(k){
+  const p=k.split('-');
+  const extra=(k==='2022-09'||k==='2023-03')?'（延考）':'';
+  return p[0]+'年'+Number(p[1])+'月'+extra;
+}
+function renderHome(){
+  const nSess=Array.from(new Set(DATA.map(s=>s.id.slice(0,7)))).length;
+  const first=DATA.slice().sort((a,b)=>a.id<b.id?-1:1)[0], last=DATA.slice().sort((a,b)=>a.id<b.id?1:-1)[0];
+  const spanL=first? sessLabel(first.id.slice(0,7)).replace('（延考）','') : '';
+  const spanR=last? sessLabel(last.id.slice(0,7)).replace('（延考）','') : '';
+  if(document.getElementById('heroTitle')) document.getElementById('heroTitle').textContent=`近五年六级真题 ${DATA.length} 套，在线作答、分部判错、交卷算分`;
+  if(document.getElementById('heroSub')) document.getElementById('heroSub').textContent=`覆盖 ${spanL} 至 ${spanR} 共 ${nSess} 个考期，每套都是完整整卷：听力配原声录音，客观题提交后立即标出对错与正确答案，主观题按官方档次自评，最后按 710 分制换算总分。`;
+  document.title=`CET-6 近五年真题 ${DATA.length} 套 · 在线答题与自动判分`;
+  /* 统计 */
+  let answeredAll=0, doneCnt=0, scoreSum=0, t0Last=-1, lastSet=null;
+  DATA.forEach(s=>{
+    const g=db[s.id]; if(!g) return;
+    const n=Object.keys(g.ans||{}).length; answeredAll+=n;
+    const r=calcTotal(s);
+    if(r.allGraded){ doneCnt++; scoreSum+=r.total710; }
+    else if(n>0 && (g.t0||0)>=t0Last){ t0Last=g.t0||0; lastSet=s; }
+  });
+  document.getElementById('stats').innerHTML=[
+    ['真题套数', DATA.length+' 套'],
+    ['已完成', doneCnt+' 套'],
+    ['累计作答', answeredAll+' 题'],
+    ['平均总分', doneCnt? Math.round(scoreSum/doneCnt)+' 分' : '—']
+  ].map(a=>`<div class="stat"><b>${a[1]}</b><span>${a[0]}</span></div>`).join('');
+
+  /* 继续上次 */
+  const rz=document.getElementById('resumeSlot');
+  if(lastSet){
+    const n=Object.keys(db[lastSet.id].ans||{}).length;
+    rz.innerHTML=`<div class="resume"><div class="r-t">上次做到 <b>${sessLabel(lastSet.id.slice(0,7))} · 第 ${seqOf(lastSet)} 套</b>，已答 ${n} / 55 题</div><div class="spacer"></div><button class="btn small" onclick="openSet('${lastSet.id}')">继续作答</button></div>`;
+  } else rz.innerHTML='';
+
+  /* 年份筛选 */
+  const years=Array.from(new Set(DATA.map(s=>s.id.slice(0,4)))).sort().reverse();
+  const cnt=y=>DATA.filter(s=>s.id.startsWith(y)).length;
+  document.getElementById('filters').innerHTML=
+    `<button class="f-chip ${homeYear==='all'?'active':''}" onclick="setYear('all')">全部<i>${DATA.length}</i></button>` +
+    years.map(y=>`<button class="f-chip ${homeYear===y?'active':''}" onclick="setYear('${y}')">${y} 年<i>${cnt(y)}</i></button>`).join('');
+
+  /* 按考期分组 */
+  const list=DATA.filter(s=>homeYear==='all'||s.id.startsWith(homeYear)).slice().sort((a,b)=>a.id<b.id?1:-1);
+  const groups=[];
+  list.forEach(s=>{
+    const k=s.id.slice(0,7);
+    let g=groups[groups.length-1];
+    if(!g || g.key!==k){ g={key:k,label:sessLabel(k),items:[]}; groups.push(g); }
+    g.items.push(s);
+  });
+  document.getElementById('sessions').innerHTML=groups.map(g=>{
+    const done=g.items.filter(s=>{ const gg=db[s.id]; return gg && calcTotal(s).allGraded; }).length;
+    return `<div class="sess">
+      <div class="sess-h"><b>${esc(g.label)}</b><span>${g.items.length} 套${done? ' · 已完成 '+done+' 套':''}</span></div>
+      ${g.items.sort((a,b)=>seqOf(a)-seqOf(b)).map(setRowHTML).join('')}
+    </div>`;
+  }).join('');
+}
+function setYear(y){ homeYear=y; renderHome(); }
+function setRowHTML(s){
+  const g=db[s.id]||{ans:{},graded:{},sub:{}};
+  const n=Object.keys(g.ans||{}).length;
+  const r=calcTotal(s);
+  const done=r.allGraded;
+  const src=DATA.find(x=>x.id===s.borrowed);
+  const meta='听力 25 题 · 阅读 30 题 · 写作 + 翻译'
+    + (src? `｜听力与第 ${seqOf(src)} 套同源录音` : '');
+  const score = done? `总分 <b>${r.total710}</b>` : (n? `已答 ${n} / 55` : '<span style="color:var(--ink-3)">未开始</span>');
+  return `<div class="setrow">
+    <div class="sn">第 ${seqOf(s)} 套</div>
+    <div class="meta">${meta}</div>
+    <div class="score">${score}</div>
+    <div class="acts">
+      <button class="btn ghost small" onclick="openSet('${s.id}')">${done? '重做' : (n? '继续作答' : '开始答题')}</button>
+      ${n? `<button class="btn small" onclick="openReportFor('${s.id}')">分数</button>`:''}
+    </div>
+  </div>`;
+}
+function backHome(){
+  stopTimer(); document.getElementById('hint');
+  document.getElementById('exam').classList.add('hide');
+  document.getElementById('home').classList.remove('hide');
+  const a=document.querySelector('audio'); if(a) a.pause();
+  renderHome(); window.scrollTo(0,0);
+}
+function openSet(id){ cur.set=id; cur.part='writing'; cur.cpass=0; const g=st(id); if(!g.t0){g.t0=Date.now(); saveDB();}
+  document.getElementById('home').classList.add('hide');
+  document.getElementById('exam').classList.remove('hide');
+  renderExam(); window.scrollTo(0,0); startTimer();
+}
+
+/* ---------------- 计时 ---------------- */
+function startTimer(){
+  stopTimer();
+  const g=st(cur.set);
+  cur.timerId=setInterval(()=>{
+    const s=Math.floor((Date.now()-g.t0)/1000);
+    document.getElementById('timer').textContent=fmtTime(s);
+  },1000);
+  document.getElementById('timer').textContent=fmtTime(Math.floor((Date.now()-g.t0)/1000));
+}
+function stopTimer(){ if(cur.timerId){clearInterval(cur.timerId); cur.timerId=null;} }
+
+/* ---------------- 考试页框架 ---------------- */
+function setOf(){ return DATA.find(s=>s.id===cur.set); }
+function renderExam(){
+  const s=setOf(), g=st(cur.set);
+  document.getElementById('tbTitle').textContent=s.title;
+  const ansN=Object.keys(g.ans).length;
+  document.getElementById('tbSub').textContent=`客观题已答 ${ansN}/55 · 满分 710`;
+  document.getElementById('tabs').innerHTML=PARTS.map(p=>{
+    const done=g.graded[p.key];
+    return `<button class="tab ${p.key===cur.part?'active':''}" onclick="goPart('${p.key}')">${p.name}${done?'<span class="dot"></span>':''}</button>`;
+  }).join('');
+  renderPart();
+}
+function goPart(k){ cur.part=k; renderExam(); window.scrollTo(0,0); }
+function partDone(key){ return !!st(cur.set).graded[key]; }
+
+/* ---------------- 各部分渲染 ---------------- */
+function renderPart(){
+  const s=setOf(), g=st(cur.set), p=cur.part, box=document.getElementById('content');
+  const P=PARTS.find(x=>x.key===p);
+  let html=`<div class="parthead"><h2>${P.name}</h2><span class="p-tag">${P.tag}${P.range?' · '+P.range:''}</span></div>`;
+  if(partDone(p) && ['listening','cloze','matching','careful'].includes(p)) html+=partResultHTML(p);
+  if(p==='writing') html+=renderWriting(s,g);
+  if(p==='listening') html+=renderListening(s,g);
+  if(p==='cloze') html+=renderCloze(s,g);
+  if(p==='matching') html+=renderMatching(s,g);
+  if(p==='careful') html+=renderCareful(s,g);
+  if(p==='translation') html+=renderTranslation(s,g);
+  box.innerHTML=`<div class="part ${partDone(p)?'locked':''}" id="partBox">${html}</div>`;
+  document.getElementById('exam').classList.toggle('wide-mode', p==='matching'||p==='careful');
+  if(p==='careful') injectSeg();
+  if(p==='listening') initAudio();
+  updateFoot();
+}
+function injectSeg(){
+  const s=setOf(), idx=cur.cpass||0, g=st(cur.set);
+  const ph=document.querySelector('.parthead');
+  if(!ph) return;
+  ph.insertAdjacentHTML('beforeend',
+    `<div class="seg">${s.careful.map((c,i)=>{
+      const done=c.questions.filter(q=>g.ans[q.n]).length;
+      return `<button class="seg-b ${i===idx?'active':''}" onclick="setCpass(${i})">Passage ${i===0?'One':'Two'} <span style="opacity:.6">${done}/${c.questions.length}</span></button>`;
+    }).join('')}</div>`);
+}
+function setCpass(i){ cur.cpass=i; renderPart(); }
+
+function renderWriting(s,g){
+  const v=(g.sub.writingText||'');
+  return `<div class="panel">
+    <h4>Directions</h4>
+    <div class="prompt">${esc(s.writing)}</div>
+    <textarea id="writeArea" ${partDone('writing')?'disabled':''} placeholder="在此输入你的作文（150–200 词）…" oninput="onWrite(this)">${esc(v)}</textarea>
+    <div class="wordcount"><span id="wc">${countWords(v)}</span> words</div>
+  </div>
+  <div class="notice">写作没有唯一答案：先自己写，提交后在「交卷」页按 15 分制档次自评，系统会自动折算到 106.5 分。</div>`;
+}
+function countWords(t){ const m=(t||'').trim().match(/[A-Za-z'’\-]+/g); return m?m.length:0; }
+function onWrite(el){ st(cur.set).sub.writingText=el.value; document.getElementById('wc').textContent=countWords(el.value); saveDB(); }
+
+function renderListening(s,g){
+  const locked=partDone('listening');
+  let h=`<div class="audio-card">
+    <button class="play" id="playBtn" aria-label="播放">▶</button>
+    <div class="audio-main">
+      <div class="t">听力原声 · 共 25 题（问题只读一遍，试卷只有选项）</div>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <div class="time"><span id="tCur">00:00</span> / <span id="tDur">00:00</span></div>
+    </div>
+    <select class="speed" id="speed"><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+    <audio id="audio" src="${esc(s.audio)}" preload="metadata"></audio>
+  </div>
+  <div class="notice">听力与考场一致：问题只在录音里朗读一遍，卷面只有选项。可以暂停、拖进度条或放慢到 0.8× 再反复听。${s.borrowed? `<br>说明：本套原卷未另行公布听力录音，考试中与前序套共用同一段录音，此处沿用第 ${seqOf(DATA.find(x=>x.id===s.borrowed)||{id:'0-0-1'})} 套的音源，题干与选项已核对一致。`:''}</div>`;
+  s.listening.forEach((grp,gi)=>{
+    h+=`<div class="panel"><h4>${esc(grp.intro||('第 '+(gi+1)+' 篇'))}</h4>`;
+    grp.questions.forEach(q=>{ h+=qCard(q,g,locked,'',true); });
+    h+=`</div>`;
+  });
+  return h;
+}
+
+function qCard(q,g,locked,extraClass,noStem){
+  const chosen=g.ans[q.n];
+  return `<div class="q" data-q="${q.n}">
+    <div class="q-h"><span class="q-n">${q.n}</span>
+      ${(!noStem||q.stem)?`<span class="q-stem ${extraClass||''}">${q.stem?esc(q.stem):''}</span>`:''}
+    </div>
+    <div class="opts">${q.options.map(o=>{
+      const sel=chosen===o.k;
+      let cls='opt'+(sel?' sel':'');
+      let mark='';
+      if(locked){
+        const right=(st(cur.set).ans[q.n]===o.k), isAns=(q.answer||ANSWERS(q.n))===o.k;
+        if(o.k===ANSWERS(q.n)){ cls='opt right'; mark='<span class="mark r">正确答案</span>'; }
+        else if(sel){ cls='opt wrong'; mark='<span class="mark w">你选的</span>'; }
+        else cls='opt';
+      }
+      return `<div class="${cls}" data-k="${o.k}" onclick="pick(${q.n},'${o.k}')"><span class="k">${o.k}</span><span class="t">${esc(o.t)}</span>${mark}</div>`;
+    }).join('')}</div>
+  </div>`;
+}
+function ANSWERS(n){ return (setOf().answers[String(n)]||''); }
+
+function renderCloze(s,g){
+  const locked=partDone('cloze');
+  const bank=s.cloze.bank;
+  let h=`<div class="panel"><h4>Word Bank（15 选 10，每个词只用一次）</h4><div class="bank">${
+    bank.map(b=>`<div class="w"><b>${b.k}</b>${esc(b.t)}</div>`).join('')}</div>
+    <h4>Passage</h4><div class="passage">`;
+  s.cloze.paras.forEach(par=>{
+    h+='<p>'+par.split(/\[\[(\d+)\]\]/).map(seg=>{
+      if(/^\d+$/.test(seg)) return blankSelect(parseInt(seg,10),bank,g,locked);
+      return esc(seg);
+    }).join('')+'</p>';
+  });
+  h+=`</div></div>`;
+  return h;
+}
+function blankSelect(n,bank,g,locked){
+  const val=g.ans[n]||'';
+  const cls='blank'+(val?' filled':'')+(locked?(val===ANSWERS(n)?' right':' wrong'):'');
+  return `<select class="${cls}" data-q="${n}" ${locked?'disabled':''} onchange="pickBlank(${n},this.value)">
+    <option value="">${n}</option>
+    ${bank.map(b=>`<option value="${b.k}" ${val===b.k?'selected':''}>${b.k} ${esc(b.t)}</option>`).join('')}
+  </select>`;
+}
+function pickBlank(n,v){
+  const g=st(cur.set);
+  if(v) g.ans[n]=v; else delete g.ans[n];
+  saveDB(); renderExam();
+}
+
+function renderMatching(s,g){
+  const locked=partDone('matching');
+  const letters=s.matching.passages.map(p=>p.k);
+  const last=letters[letters.length-1];
+  let h=`<div class="split">
+    <div class="pane">
+      <div class="pane-h"><b>原文</b>Passage A–${last} · 共 ${s.matching.passages.length} 段<span class="spacer"></span>可独立滚动</div>
+      <div class="pane-b"><div class="passage">${
+        s.matching.passages.map(p=>`<p><span class="pkey">${p.k}</span>${esc(p.t)}</p>`).join('')}</div></div>
+    </div>
+    <div class="pane">
+      <div class="pane-h"><b>题目</b>36–45 · 为每句选出来源段落（可重复）</div>
+      <div class="pane-b">`;
+  s.matching.stems.forEach(item=>{
+    const val=g.ans[item.n]||'';
+    const isRight = locked && val===ANSWERS(item.n);
+    const cls='pick'+(locked?(isRight?' right':' wrong'):'');
+    h+=`<div class="match-row"><div class="n">${item.n}</div>
+      <div class="s">${esc(item.stem)}${locked&&!isRight?`<div class="anshint">正确答案：${ANSWERS(item.n)}</div>`:''}</div>
+      <div><select class="${cls}" ${locked?'disabled':''} onchange="pick(${item.n},this.value)">
+        <option value="">段落</option>
+        ${letters.map(L=>`<option value="${L}" ${val===L?'selected':''}>${L}</option>`).join('')}
+      </select></div></div>`;
+  });
+  h+=`</div></div></div>`;
+  return h;
+}
+
+function renderCareful(s,g){
+  const locked=partDone('careful');
+  const idx=cur.cpass||0;
+  const blk=s.careful[idx]||s.careful[0];
+  const first=blk.questions[0].n, lastQ=blk.questions[blk.questions.length-1].n;
+  return `<div class="split">
+    <div class="pane">
+      <div class="pane-h"><b>原文</b>Passage ${idx===0?'One':'Two'} · ${blk.passage.length} 段<span class="spacer"></span>可独立滚动</div>
+      <div class="pane-b"><div class="passage">${blk.passage.map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
+    </div>
+    <div class="pane">
+      <div class="pane-h"><b>题目</b>${first}–${lastQ}</div>
+      <div class="pane-b">${blk.questions.map(q=>qCard(q,g,locked,'serif')).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function renderTranslation(s,g){
+  const locked=partDone('translation');
+  const v=(g.sub.transText||'');
+  return `<div class="panel"><h4>Directions</h4>
+    <div class="directions">Translate the following passage into English.</div>
+    <div class="prompt zh">${esc(s.translation)}</div></div>
+  <div class="panel"><textarea id="transArea" ${locked?'disabled':''} placeholder="在此输入你的英译…" oninput="onTrans(this)">${esc(v)}</textarea>
+    <div class="wordcount"><span id="wc2">${countWords(v)}</span> words</div></div>
+  <div class="notice">翻译同样为主观题：提交后按 15 分制档次自评，系统折算到 106.5 分。</div>`;
+}
+function onTrans(el){ st(cur.set).sub.transText=el.value; document.getElementById('wc2').textContent=countWords(el.value); saveDB(); }
+
+/* ---------------- 答题 ---------------- */
+function pick(n,k){
+  const g=st(cur.set);
+  if(g.graded[cur.part]) return;
+  g.ans[n]=k; saveDB();
+  const q=document.querySelector(`.q[data-q="${n}"]`);
+  if(q){ q.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o.dataset.k===k)); }
+  const ansN=Object.keys(g.ans).length;
+  document.getElementById('tbSub').textContent=`客观题已答 ${ansN}/55 · 满分 710`;
+  updateFoot();
+}
+
+/* ---------------- 提交本部分 ---------------- */
+function partQuestions(p){
+  const s=setOf();
+  if(p==='listening') return s.listening.flatMap(g=>g.questions.map(q=>q.n));
+  if(p==='cloze') return Object.keys(s.cloze.answers).map(Number).sort((a,b)=>a-b);
+  if(p==='matching') return s.matching.stems.map(x=>x.n);
+  if(p==='careful') return s.careful.flatMap(c=>c.questions.map(q=>q.n));
+  return [];
+}
+function gradePart(p){
+  const g=st(cur.set);
+  g.graded[p]=true; saveDB();
+  renderExam();
+  window.scrollTo(0,0);
+}
+function partResultHTML(p){
+  const s=setOf(), g=st(cur.set);
+  const qs=partQuestions(p);
+  let right=0, wrongList=[];
+  qs.forEach(n=>{ const a=g.ans[n]; if(a===s.answers[String(n)]) right++; else wrongList.push(n); });
+  const r=partScore(p,right);
+  let per='';
+  if(p==='careful'){
+    per=`<div class="ln" style="flex-basis:100%">`+s.careful.map((c,i)=>{
+      const ok=c.questions.filter(q=>g.ans[q.n]===s.answers[String(q.n)]).length;
+      return `Passage ${i===0?'One':'Two'}：${ok}/${c.questions.length}`;
+    }).join(' · ')+`</div>`;
+  }
+  return `<div class="panel strip"><div class="result" style="margin:0">
+    <div class="big">${right}/${qs.length}</div>
+    <div class="ln">本部分得分 <b>${r.got.toFixed(1)}</b> / ${r.max} 分（710 分制）</div>
+    ${wrongList.length?`<div class="wrongs">错题：${wrongList.join('、')}</div>`:'<div class="wrongs" style="color:#137a4b;border-color:#cfe9da;background:#fff">全对，很稳</div>'}
+    ${per}
+  </div></div>`;
+}
+function partScore(p,right){
+  if(p==='listening') return {got:right*SCORE.listening/25, max:SCORE.listening};
+  if(p==='cloze') return {got:right*SCORE.cloze/10, max:SCORE.cloze};
+  if(p==='matching') return {got:right*SCORE.matching/10, max:SCORE.matching};
+  if(p==='careful') return {got:right*SCORE.careful/10, max:SCORE.careful};
+  return {got:0,max:0};
+}
+function updateFoot(){
+  const done=partDone(cur.part);
+  const btn=document.getElementById('submitBtn'), redo=document.getElementById('redoBtn'), hint=document.getElementById('footHint');
+  const sub=(cur.part==='writing'||cur.part==='translation');
+  btn.classList.toggle('hide',done);
+  btn.textContent=sub?'保存并完成本部分':'提交本部分并查看对错';
+  redo.classList.toggle('hide',!done);
+  const g=st(cur.set);
+  if(done){ hint.textContent='本部分已提交，答案已锁定；如需重做请点右侧按钮。'; }
+  else if(sub){ hint.textContent='主观题不自动判分，交卷后按档次自评。'; }
+  else { const qs=partQuestions(cur.part); const n=qs.filter(x=>g.ans[x]).length; hint.textContent=`已答 ${n}/${qs.length} 题`; }
+}
+
+/* ---------------- 听力播放器 ---------------- */
+let audioEl=null;
+function initAudio(){
+  audioEl=document.getElementById('audio');
+  if(!audioEl) return;
+  const btn=document.getElementById('playBtn');
+  const bar=document.getElementById('bar'), fill=document.getElementById('barFill');
+  const tCur=document.getElementById('tCur'), tDur=document.getElementById('tDur');
+  audioEl.addEventListener('loadedmetadata',()=>{ tDur.textContent=fmtTime(audioEl.duration||0); });
+  audioEl.addEventListener('timeupdate',()=>{
+    const p=audioEl.duration?audioEl.currentTime/audioEl.duration*100:0;
+    fill.style.width=p+'%'; tCur.textContent=fmtTime(audioEl.currentTime);
+  });
+  audioEl.addEventListener('play',()=>btn.textContent='❚❚');
+  audioEl.addEventListener('pause',()=>btn.textContent='▶');
+  btn.onclick=()=>{ audioEl.paused?audioEl.play():audioEl.pause(); };
+  bar.onclick=e=>{ const r=bar.getBoundingClientRect(); if(audioEl.duration) audioEl.currentTime=(e.clientX-r.left)/r.width*audioEl.duration; };
+  document.getElementById('speed').onchange=e=>{ audioEl.playbackRate=parseFloat(e.target.value); };
+}
+
+/* ---------------- 总分 ---------------- */
+function calcTotal(s){
+  const g=db[s.id]||{ans:{},graded:{},sub:{}};
+  const count=(list)=>{ let r=0; list.forEach(n=>{ if(g.ans[n]===s.answers[String(n)]) r++; }); return r; };
+  const lN=[], clN=[], mN=[], caN=[];
+  s.listening.forEach(x=>x.questions.forEach(q=>lN.push(q.n)));
+  Object.keys(s.cloze.answers).forEach(k=>clN.push(Number(k)));
+  s.matching.stems.forEach(x=>mN.push(x.n));
+  s.careful.forEach(c=>c.questions.forEach(q=>caN.push(q.n)));
+  const L=count(lN), CL=count(clN), M=count(mN), CA=count(caN);
+  const obj = L*SCORE.listening/25 + CL*SCORE.cloze/10 + M*SCORE.matching/10 + CA*SCORE.careful/10;
+  const wLv = g.sub.writingLevel, tLv = g.sub.transLevel;
+  const wS = wLv!=null ? wLv/15*SCORE.writing : 0;
+  const tS = tLv!=null ? tLv/15*SCORE.translation : 0;
+  const total=Math.round(obj + wS + tS);
+  const allGraded=['listening','cloze','matching','careful'].every(k=>g.graded[k]);
+  return {L,CL,M,CA,total:obj.toFixed(1),obj,wS,tS,total710:total,allGraded,
+          answered:Object.keys(g.ans||{}).length,
+          missing: [...lN,...clN,...mN,...caN].filter(n=>!g.ans[n]).length};
+}
+
+function openReport(lock){
+  const s=setOf(), g=st(cur.set);
+  if(lock){
+    const miss=55-Object.keys(g.ans).length;
+    if(miss>0 && !confirm(`还有 ${miss} 道客观题未作答，未作答将计 0 分。确定交卷吗？`)) return;
+    ['listening','cloze','matching','careful'].forEach(k=>{ g.graded[k]=true; });
+    saveDB();
+  }
+  const r=calcTotal(s);
+  const levels=[{v:14,t:'13–15 分 · 优秀：切题、结构清晰、语言基本无误'},{v:11,t:'10–12 分 · 良好：切题、表达清楚、少量语言错误'},
+    {v:8,t:'7–9 分 · 及格：基本切题、语言错误较多但不影响理解'},{v:5,t:'4–6 分 · 较差：勉强表达、错误多、影响理解'},{v:2,t:'1–3 分 · 差：条理不清、只有零散语句'}];
+  const opt=(sel)=>levels.map(l=>`<option value="${l.v}" ${sel===l.v?'selected':''}>${l.t}</option>`).join('');
+  const pct=Math.min(100,Math.round(r.total710/710*100));
+  const wrongList=[];
+  ['listening','cloze','matching','careful'].forEach(k=>partQuestions(k).forEach(n=>{
+    if(g.ans[n]!==s.answers[String(n)]) wrongList.push(n);
+  }));
+  document.getElementById('modal').innerHTML=`
+    <div class="m-head"><h3>${esc(s.title)} · 成绩单</h3>
+      <div class="m-sub">客观题自动比对参考答案，主观题按你自评的档次折算 · 用时 ${fmtTime((Date.now()-(g.t0||Date.now()))/1000)}</div></div>
+    <div class="totalbox">
+      <div class="ring" style="--p:${pct}"><div><b>${r.total710}</b><span>/ 710</span></div></div>
+      <div class="r">
+        客观题 ${r.obj.toFixed(1)} / 497 · 写作 ${r.wS.toFixed(1)} · 翻译 ${r.tS.toFixed(1)}<br>
+        ${r.total710>=425?'<b style="color:#137a4b">已达 425 分档（六级常模通过线）</b>':'<b style="color:#c0392b">距 425 分还差 '+(425-r.total710)+' 分</b>'}
+        ${r.missing?`<br><span style="color:#c0392b">还有 ${r.missing} 道客观题未作答，已按错处理</span>`:''}
+      </div>
+    </div>
+    <div class="wrongline">${wrongList.length?`客观题错 ${wrongList.length} 道：${wrongList.join('、')}`:'客观题全部正确'}</div>
+    <table class="scoretable">
+      <tr><th>题型</th><th>答对 / 总数</th><th style="text-align:right">得分</th><th style="text-align:right">满分</th></tr>
+      <tr><td>听力 Section A–C</td><td>${r.L} / 25</td><td class="num">${(r.L*SCORE.listening/25).toFixed(1)}</td><td class="num">248.5</td></tr>
+      <tr class="sub"><td>阅读（合计）</td><td>${r.CL+r.M+r.CA} / 30</td><td class="num">${(r.CL*SCORE.cloze/10+r.M*SCORE.matching/10+r.CA*SCORE.careful/10).toFixed(1)}</td><td class="num">248.5</td></tr>
+      <tr><td>　选词填空 26–35</td><td>${r.CL} / 10</td><td class="num">${(r.CL*SCORE.cloze/10).toFixed(1)}</td><td class="num">35.5</td></tr>
+      <tr><td>　长篇阅读 36–45</td><td>${r.M} / 10</td><td class="num">${(r.M*SCORE.matching/10).toFixed(1)}</td><td class="num">71</td></tr>
+      <tr><td>　仔细阅读 46–55</td><td>${r.CA} / 10</td><td class="num">${(r.CA*SCORE.careful/10).toFixed(1)}</td><td class="num">142</td></tr>
+      <tr><td>写作（自评）</td><td>—</td><td class="num">${r.wS.toFixed(1)}</td><td class="num">106.5</td></tr>
+      <tr><td>翻译（自评）</td><td>—</td><td class="num">${r.tS.toFixed(1)}</td><td class="num">106.5</td></tr>
+    </table>
+    <div class="selfscore">
+      <label>写作档次：<select onchange="setLevel('writing',this.value)"><option value="">请选择</option>${opt(g.sub.writingLevel)}</select></label>
+      <label>翻译档次：<select onchange="setLevel('translation',this.value)"><option value="">请选择</option>${opt(g.sub.transLevel)}</select></label>
+    </div>
+    <div class="m-foot">
+      <button class="btn ghost" onclick="resetSet()">清空本套作答</button>
+      <button class="btn" onclick="closeMask()">关闭</button>
+    </div>`;
+  document.getElementById('mask').classList.remove('hide');
+  if(lock) renderExam();
+}
+function openReportFor(id){ cur.set=id; if(!st(id).t0){st(id).t0=Date.now();saveDB();} cur.part='writing'; openReport(false); }
+function setLevel(which,v){
+  const g=st(cur.set);
+  if(!v){ delete g.sub[which==='writing'?'writingLevel':'transLevel']; }
+  else g.sub[which==='writing'?'writingLevel':'transLevel']=parseFloat(v);
+  saveDB(); openReport(); renderHome();
+}
+function resetSet(){
+  if(!confirm('确定清空本套的全部作答与得分吗？')) return;
+  delete db[cur.set]; saveDB(); closeMask(); renderExam();
+}
+function closeMask(){ document.getElementById('mask').classList.add('hide'); }
+document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') closeMask(); });
+
+/* ---------------- 按钮绑定 ---------------- */
+document.getElementById('submitBtn').onclick=()=>{
+  const p=cur.part, g=st(cur.set);
+  if(p==='writing'||p==='translation'){ g.graded[p]=true; saveDB(); renderExam(); return; }
+  const qs=partQuestions(p);
+  const un=qs.filter(n=>!g.ans[n]).length;
+  if(un && !confirm(`还有 ${un} 题未作答，未作答将计为错误。确定提交本部分吗？`)) return;
+  gradePart(p);
+};
+document.getElementById('redoBtn').onclick=()=>{
+  const g=st(cur.set), p=cur.part;
+  if(!confirm('重做会清空本部分的作答与批改结果，确定吗？')) return;
+  partQuestions(p).forEach(n=>delete g.ans[n]);
+  delete g.graded[p]; saveDB(); renderExam();
+};
+
+renderHome();
+// 支持 #set=2024-12-1&part=listening 直接进入某套某部分
+(function(){
+  const m=location.hash.match(/set=([\w-]+)(?:&part=(\w+))?/);
+  if(m && DATA.some(s=>s.id===m[1])){ openSet(m[1]); if(m[2]) goPart(m[2]); }
+})();
+</script>
+</body>
+</html>
