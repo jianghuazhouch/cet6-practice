@@ -71,9 +71,23 @@ button{font-family:inherit;font-size:inherit;cursor:pointer}
 .setrow .score b{font-size:17px;color:var(--ok)}
 .setrow .acts{display:flex;gap:8px}
 @media (max-width:760px){
-  .setrow{grid-template-columns:1fr auto;gap:8px 12px}
-  .setrow .meta{grid-column:1/-1}
-  .setrow .score{text-align:left}
+  body{overflow-x:hidden}
+  .wrap{padding:0 14px}
+  .hero{padding:36px 0 18px}
+  .hero h1{font-size:23px;line-height:1.35}
+  .hero p{font-size:14px}
+  .stats{gap:8px}
+  .stat{flex:1 1 calc(50% - 8px);min-width:0;padding:10px 12px}
+  .stat b{font-size:18px}
+  .filters{gap:5px}
+  .f-chip{font-size:12.5px;padding:5px 11px}
+  .sess-h b{font-size:15.5px}
+  .setrow{grid-template-columns:1fr auto;gap:6px 10px;padding:12px 14px}
+  .setrow .meta{grid-column:1/-1;font-size:12px}
+  .setrow .score{text-align:left;grid-column:1}
+  .setrow .acts{grid-column:2;grid-row:1/3;align-self:center}
+  .setrow .acts .btn{padding:6px 10px;font-size:12.5px}
+  .setrow .sn{font-size:14px}
 }
 
 /* ---------- 考试页 ---------- */
